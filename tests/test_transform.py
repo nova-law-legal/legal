@@ -1407,8 +1407,9 @@ def test_real_config_evening_groups():
     cfg = load_config(CONFIG_DIR)
     assert evening_section_groups("송무1팀", cfg) == [
         ["천기섭", "박정윤", "황인철"], ["박준호", "이종원", "이하영", "한충호"]]
+    # 2026-11-23 채원협 수석변호사 직급 변경 — 2통(소속변호사) 맨 앞(v1.38.1)
     assert evening_section_groups("송무2팀", cfg) == [
-        ["김태환", "채원협", "박성하"], ["김수인", "김정아", "김윤수", "임현진", "박건우"]]
+        ["김태환", "박성하"], ["채원협", "김수인", "김정아", "김윤수", "임현진", "박건우"]]
     assert cfg.teams["송무1팀"]["오후제외"] == []
 
 
