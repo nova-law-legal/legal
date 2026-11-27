@@ -1535,6 +1535,41 @@ def test_notify_staff_retries_once_on_disconnect():
     assert err.startswith("SMTPDataError") and calls == {"n": 1, "sent": 0}  # 거부는 재시도 없음
 
 
+# --------------------------------------------------------------------------- #
+# v1.38.2 — 중복 제거 키에 설명 포함 (사건번호만 다른 같은 제목 기한 보존)
+# --------------------------------------------------------------------------- #
+def _deadline_ev(client, content, case, day):
+    """로웨어 [불변기일] 종일 일정 모양의 이벤트."""
+    return {
+        "summary": f"{client}-{content} [불변기일]",
+        "start": {"date": day},
+        "end": {"date": day},
+        "description": (
+            f"사건번호: {case}\n사건명: 손해배상(기)\n의뢰인: {client}({client})\n"
+            f"담당변호사: 김정아\n내용: {content}"
+        ),
+    }
+
+
+def test_fetch_events_keeps_same_title_different_case():
+    """같은 제목·날짜·장소라도 설명(사건번호)이 다르면 둘 다 남는다.
+    다른 캘린더에 겹친 '같은' 일정(설명까지 동일)은 여전히 한 번만."""
+    import calendar_client as cc
+    a = _deadline_ev("이경혜", "담보제공기한", "2026카단825224", "2026-11-03")
+    b = _deadline_ev("이경혜", "담보제공기한", "2026카단825242", "2026-11-03")
+    dup = dict(a)  # 다른 캘린더에 겹친 같은 일정
+    orig_service, orig_list = cc._service, cc._list_events_one
+    try:
+        cc._service = lambda info: None
+        cc._list_events_one = lambda svc, cal, s, e: {"c1": [a, b], "c2": [dup]}[cal]
+        got, _ = cc.fetch_events([({}, ["c1", "c2"])], day=date(2026, 11, 3))
+    finally:
+        cc._service, cc._list_events_one = orig_service, orig_list
+    assert len(got) == 2, got
+    assert {parse_description(e["description"])["사건번호"] for e in got} == {
+        "2026카단825224", "2026카단825242"}
+
+
 if __name__ == "__main__":
     funcs = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     failed = 0

@@ -144,6 +144,9 @@ def fetch_events(sources, day=None):
                     ev.get("summary", ""),
                     st.get("dateTime") or st.get("date"),
                     ev.get("location", ""),
+                    # 사건번호만 다른 같은 제목 기한 보존 (v1.38.2) — 여러 캘린더에 겹친
+                    # '같은' 일정은 설명도 같아 여전히 한 번만 남는다.
+                    ev.get("description", ""),
                 )
                 if key in seen:
                     continue
