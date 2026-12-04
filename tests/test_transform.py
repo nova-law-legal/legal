@@ -1248,24 +1248,29 @@ def test_real_config_rosters_and_staff():
             assert cfg.staff.get(name), f"{team}의 {name} 담당직원이 staff.yaml 에 없습니다"
     assert cfg.staff["천기섭"] == ["임지혜", "최수빈"]
     assert cfg.staff["김수인"] == ["김영은", "박민웅"]
-    assert cfg.staff["황인철"] == ["임지혜", "우서영", "최수빈"]   # 2026-11-01 배치표(임지혜/우서영)
+    assert cfg.staff["황인철"] == ["임지혜", "최수빈"]   # 2026-12-07 배치표(우서영 병기 끝)
     # 2026-10-21 배치표 — 정희소·정진실·강재철 퇴사, 최수아 2팀 소속만.
     assert cfg.staff["김태환"] == ["민은선", "최수아"]
     assert "정희소" not in cfg.staff and "정진실" not in cfg.staff
-    assert cfg.staff["김윤수"] == ["박민웅", "유은진"]
-    assert cfg.staff["임현진"] == ["유은진", "김영은"]
-    assert cfg.staff["박건우"] == ["유은진", "최성혜"]
-    # 2026-11-01 배치표 — 전하영 입사, 11월 중 우서영과 함께 담당(전하영/우서영).
-    assert cfg.staff["한충호"] == ["전하영", "우서영", "진정은"]
-    assert cfg.staff["박준호"] == ["진정은", "전하영", "우서영"]
-    # 섹션 순서 = 2026-11-01 송무그룹 배치표 순서.
+    # 2026-12-07 배치표 — 우서영 2팀 이동, 최성혜 퇴사 예정(어느 담당에도 없음).
+    assert cfg.staff["김윤수"] == ["우서영", "유은진"]
+    assert cfg.staff["임현진"] == ["김영은", "박민웅"]
+    assert cfg.staff["박건우"] == ["우서영", "유은진"]
+    assert cfg.staff["박성하"] == ["박민웅", "김영은"]
+    assert cfg.staff["채원협"] == ["김영은", "박민웅"]
+    assert cfg.staff["김정아"] == ["우서영", "유은진"]
+    assert all("최성혜" not in v for v in cfg.staff.values())
+    assert "최성혜" not in cfg.staff_emails
+    assert cfg.staff["한충호"] == ["전하영", "진정은"]
+    assert cfg.staff["박준호"] == ["진정은", "전하영"]
+    # 섹션 순서 = 송무그룹 배치표 순서 (2팀은 2026-12-07 배치표).
     assert team_sections("송무1팀", cfg) == [
         "천기섭", "박정윤", "황인철", "박준호", "이종원",
         "이하영", "한충호"]
     assert "신이나" not in cfg.staff                  # 2026-11-06 퇴사
     assert team_sections("송무2팀", cfg) == [
-        "김태환", "채원협", "박성하", "김수인", "김정아",
-        "김윤수", "임현진", "박건우"]
+        "김태환", "박성하", "채원협", "김정아", "김윤수",
+        "임현진", "박건우", "김수인"]
     leave = {"summary": "최수아 연차", "start": {"date": "2026-10-02"},
              "description": "담당(직원): 최수아,#휴가"}
     assert lawyer_owners(leave, team_sections("송무1팀", cfg), cfg) == set()
@@ -1274,16 +1279,17 @@ def test_real_config_rosters_and_staff():
     sb = {"summary": "최수빈 연차", "start": {"date": "2026-10-02"}, "description": ""}
     assert lawyer_owners(sb, team_sections("송무1팀", cfg), cfg) == {"천기섭", "박정윤", "황인철", "이종원"}
     assert lawyer_owners(sb, team_sections("송무2팀", cfg), cfg) == set()
-    # 전하영 휴무는 3명, 우서영 휴무는 황인철까지 4명 섹션에 실린다(인수인계 기간).
-    ev = {"summary": "전하영 연차", "start": {"date": "2026-11-03"}, "description": ""}
+    # 전하영 휴무는 1팀 3명, 우서영 휴무는 이제 2팀 김정아·김윤수·박건우 섹션에 실린다(2026-12-07).
+    ev = {"summary": "전하영 연차", "start": {"date": "2026-12-07"}, "description": ""}
     assert lawyer_owners(ev, team_sections("송무1팀", cfg), cfg) == {"박준호", "이하영", "한충호"}
-    ev = {"summary": "우서영 연차", "start": {"date": "2026-11-03"}, "description": ""}
-    assert lawyer_owners(ev, team_sections("송무1팀", cfg), cfg) == {"황인철", "박준호", "이하영", "한충호"}
+    ev = {"summary": "우서영 연차", "start": {"date": "2026-12-07"}, "description": ""}
+    assert lawyer_owners(ev, team_sections("송무1팀", cfg), cfg) == set()
+    assert lawyer_owners(ev, team_sections("송무2팀", cfg), cfg) == {"김정아", "김윤수", "박건우"}
     assert "황인철" in cfg.teams["송무1팀"]["변호사"]
     # 2026-11-06 수습 구분 폐지(배치표 2026-11-01~) — 전원 정변호사, 배치표 순서
     assert cfg.teams["송무1팀"]["변호사"] == ["천기섭", "박정윤", "황인철", "박준호", "이종원", "이하영", "한충호"]
-    assert cfg.teams["송무2팀"]["변호사"] == ["김태환", "채원협", "박성하", "김수인", "김정아",
-                                         "김윤수", "임현진", "박건우"]
+    assert cfg.teams["송무2팀"]["변호사"] == ["김태환", "박성하", "채원협", "김정아", "김윤수",
+                                         "임현진", "박건우", "김수인"]
     assert cfg.teams["송무1팀"]["수습"] == [] and cfg.teams["송무2팀"]["수습"] == []
     assert cfg.staff["이돈호"] == ["전체"]          # 대표 알림 [휴무]는 전 구성원(v1.30.0)
     # mentions.yaml — 모든 변호사(+이돈호)의 멘션 계정명이 등록돼 있는지.
@@ -1408,8 +1414,9 @@ def test_real_config_evening_groups():
     assert evening_section_groups("송무1팀", cfg) == [
         ["천기섭", "박정윤", "황인철"], ["박준호", "이종원", "이하영", "한충호"]]
     # 2026-11-23 채원협 수석변호사 직급 변경 — 2통(소속변호사) 맨 앞(v1.38.1)
+    # 2026-12-07 배치표 순서 — 김수인 맨 아래(v1.38.3)
     assert evening_section_groups("송무2팀", cfg) == [
-        ["김태환", "박성하"], ["채원협", "김수인", "김정아", "김윤수", "임현진", "박건우"]]
+        ["김태환", "박성하"], ["채원협", "김정아", "김윤수", "임현진", "박건우", "김수인"]]
     assert cfg.teams["송무1팀"]["오후제외"] == []
 
 
@@ -1492,7 +1499,8 @@ def test_real_config_staff_emails():
             assert roles, f"{name} 주·부담당이 staff.yaml 에 없습니다"
             for s in roles["주담당"] + roles["부담당"]:
                 assert s in cfg.staff_emails, f"{name} 담당직원 {s} 의 메일이 staff_emails.yaml 에 없습니다"
-    assert cfg.staff_roles["황인철"] == {"주담당": ["임지혜", "우서영"], "부담당": ["최수빈"]}
+    assert cfg.staff_roles["황인철"] == {"주담당": ["임지혜"], "부담당": ["최수빈"]}
+    assert cfg.staff_roles["김정아"] == {"주담당": ["우서영"], "부담당": ["유은진"]}   # 2026-12-07
     assert "이돈호" not in cfg.staff_roles
 
 
