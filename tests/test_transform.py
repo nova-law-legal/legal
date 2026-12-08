@@ -1252,7 +1252,7 @@ def test_real_config_rosters_and_staff():
     # 2026-10-21 배치표 — 정희소·정진실·강재철 퇴사, 최수아 2팀 소속만.
     assert cfg.staff["김태환"] == ["민은선", "최수아"]
     assert "정희소" not in cfg.staff and "정진실" not in cfg.staff
-    # 2026-12-07 배치표 — 우서영 2팀 이동, 최성혜 퇴사 예정(어느 담당에도 없음).
+    # 2026-12-07 배치표 — 우서영 2팀 이동, 최성혜 12-07 퇴사(어느 담당에도 없음).
     assert cfg.staff["김윤수"] == ["우서영", "유은진"]
     assert cfg.staff["임현진"] == ["김영은", "박민웅"]
     assert cfg.staff["박건우"] == ["우서영", "유은진"]
